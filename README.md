@@ -1,28 +1,42 @@
 # Project Lantern
 
-An early preview of the Florida Care Team website. See [PLAN.md](PLAN.md) for the agreed scope and outstanding decisions.
+The in-progress Florida Care Team website. [PLAN.md](PLAN.md) describes the agreed scope.
 
-**Not ready for public launch.** The contact form, events and galleries, resource editing, donations, and administrator portal have not been implemented. Text and branding need approval. The preview displays a notice and requests search engines not to index it; neither is access control.
+**Preview only — not ready for public launch.** The site has public event and resource displays, but the admin portal, photo galleries, contact form, donations, and editable page content are not implemented. Do not enter real event or resource data yet: the way data is managed may change. Site copy and branding are placeholders. The preview notice and `noindex` tag are not access controls.
 
-## View the preview on your computer
+## What this version needs
 
-You need PHP installed. From the project folder run:
+- PHP 8.3 or later with the extensions required by Composer, including `pdo_mysql` for MariaDB.
+- Composer 2 and a MariaDB database.
+- A web server configured to serve **only** the `public` folder as its document root, with Laravel URL rewriting enabled.
 
-```sh
-php -S 127.0.0.1:8000 -t public
-```
+## Preview on SiteCritter/Plesk
 
-Open `http://127.0.0.1:8000/`. Stop the server with Ctrl+C. This preview does not require Composer or a database.
+Use a **separate, password-protected staging site**. Do not deploy this unfinished version over a live website. These instructions are for a first-time staging setup; exact Plesk labels and how commands run depend on SiteCritter's configuration.
 
-## Plesk / SiteCritter preview
+1. In Plesk, create a staging domain or subdomain and enable HTTPS and password protection. Select PHP 8.3 for it.
+2. Create a new, empty MariaDB database and database user for staging. Note the database name, user, password, server address, and port privately. Do not post or commit them.
+3. Use Plesk **Git** to connect this repository and deploy its `main` branch to a directory **outside** the publicly served folder. Set the staging site's document root to the `public` folder within that checkout. Do not use the project root as the document root. SiteCritter can configure this if the option isn't visible.
+4. In Plesk's file manager, make a copy of `.env.example` named `.env` in the project root (not in `public`). If hidden files aren't visible, enable their display or ask SiteCritter. Set `APP_URL` to the staging HTTPS address and enter the database settings (`DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, and `DB_PASSWORD`). Leave `APP_DEBUG=false` and `APP_ENV=production`. Never add `.env` to Git.
+5. In Plesk's Composer interface, install dependencies from the existing `composer.lock`, with development packages excluded. The equivalent command, run in the project root using PHP 8.3, is `composer install --no-dev --optimize-autoloader --no-interaction`.
+6. Ask SiteCritter how to run these two commands **once** in the project root using PHP 8.3:
 
-Do not replace an existing live site with this unfinished preview. Use a separate staging domain or subdomain protected by Plesk password protection, if available. Ask SiteCritter to help create one if needed.
+   ```sh
+   php artisan key:generate
+   php artisan migrate --force
+   ```
 
-1. In Plesk, open the staging site and choose **Git**. Connect this GitHub repository and select the branch containing the preview. Set deployment to the staging site only. Plesk's exact labels can differ by version and hosting permissions.
-2. Set the staging site's **document root** (the folder the web server publishes) to the `public` folder inside the deployed checkout. If you cannot choose it, ask SiteCritter to configure it; do not make the entire repository publicly accessible. The checkout must remain on the server when Git deployment runs.
-3. Use PHP 8.3 for the staging site and enable HTTPS. The preview does not need a database, Composer, scheduled tasks, or email.
-4. Visit the staging address and confirm that all four navigation links work and the yellow preview notice is visible. The `PLAN.md` and `README.md` files must not be accessible at the staging site's root. Ask SiteCritter for help if they are.
+   The first writes a new secret key into `.env`; do not share the key. Never regenerate it during routine deployments, because it invalidates encrypted data and sessions. The second creates the database tables.
+7. Ensure the web server can write to `storage` and `bootstrap/cache`, while `.env` and all project files outside `public` are not served. Open the staging address and check the preview notice and four navigation links. Check that `https://YOUR-STAGING-DOMAIN/.env` does not reveal the environment file; if it does, take the site offline and ask SiteCritter to correct the document root.
 
-If Git deployment or the document root is unavailable, contact SiteCritter rather than copying the entire repository into a public folder. Do not upload passwords or configuration secrets to this public repository.
+**Updates:** Plesk Git pulls only update code; they do not automatically install changed dependencies or apply database migrations. Back up the database and application files, then use Composer and run `php artisan migrate --force` when the update instructions require it. Never run `migrate:fresh`, `migrate:refresh`, or `db:wipe` on a site with data. Confirm with SiteCritter that Git deployment cannot overwrite or delete `.env`, `storage`, or other persistent files; future gallery uploads must persist across deployments and be included in backups.
 
-These are preview instructions only. The finished application will require additional, documented setup for the database, administrative accounts, persistent photo storage, and contact email. The framework and production deployment method still need confirmation against SiteCritter's capabilities.
+If Composer, commands, URL rewriting, the document root, or file permissions are unclear, ask SiteCritter to perform those steps. The exact no-SSH command procedure needs to be confirmed for your Plesk account. Do not work around it by exposing a web-based command runner.
+
+## Local development
+
+Install PHP and Composer. Create `.env` from `.env.example`, configure a local database, then run `composer install`, `php artisan key:generate`, and `php artisan migrate`. Start with `php artisan serve`. To run tests, install development dependencies and use `php artisan test`; tests use an in-memory SQLite database and require PHP's SQLite extension.
+
+## Before launch
+
+Complete the unfinished functionality and production deployment guide, configure verified email delivery, confirm backup restoration, obtain approved content and notices, and verify security and accessibility. Do not publish the staging preview as the finished site.

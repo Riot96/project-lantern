@@ -15,6 +15,8 @@ Build a custom PHP application backed by MySQL/MariaDB and hosted on SiteCritter
 - Scheduled tasks are available. SSH/shell access and document-root configuration have not been located; neither should be assumed available. Confirm deployment, migrations, and public document-root options with SiteCritter before selecting a framework or deployment method.
 - SiteCritter manages backups covering both databases and uploaded files, and restoration can be performed through its panel. Confirm retention and test the restoration process safely before launch.
 - Storage and upload limits and email delivery configuration remain unconfirmed; ask SiteCritter if these settings are not visible in Plesk.
+- SiteCritter confirmed that Plesk can deploy with `public` as the document root, install Composer dependencies, and run migrations without SSH. The exact account-specific procedure still needs to be documented.
+- Laravel 13 has been selected for the custom PHP foundation; dependencies are resolved against PHP 8.3.38. The initial preview includes database-backed public event and resource displays, but the editing portal, uploads, and contact form remain unimplemented.
 
 ## Public website scope
 
@@ -37,7 +39,7 @@ Build a custom PHP application backed by MySQL/MariaDB and hosted on SiteCritter
 
 ## Custom PHP architecture
 
-- Select a maintained PHP framework and well-supported packages only after checking the host's supported PHP version, database, Composer availability, document-root configuration, deployment hooks, and scheduled-task support. Prefer established authentication and mail components over inventing them. Do not presume a particular framework or installation method works until verified.
+- Use Laravel 13 and maintained packages compatible with the host's PHP and MariaDB versions. Prefer established authentication and mail components over inventing them. Verify PHP extensions, deployment hooks, and the account-specific installation method on SiteCritter.
 - Use server-rendered, responsive pages and simple forms unless a specific interaction requires JavaScript. Separate public routes from protected administrative routes; enforce authorization on the server for every administrative operation.
 - Model events, gallery photos, resources, editable page content and site settings, and administrator accounts in the database. Use migrations for schema changes. Keep application secrets in server-side configuration outside Git, and store uploads persistently outside the Git deployment target.
 - The hosting provider manages servers; an assigned application maintainer must still handle application and dependency security updates, user access, deployments, and troubleshooting. Confirm that boundary with SiteCritter rather than assuming it covers custom code.
@@ -62,7 +64,7 @@ Build a custom PHP application backed by MySQL/MariaDB and hosted on SiteCritter
 
 ## Open decisions and inputs
 
-- Maintained PHP framework selection after verifying supported hosting versions and capabilities.
+- SiteCritter's exact no-SSH deployment procedure, required PHP extensions, and remaining hosting capabilities.
 - Final public repo name availability, licensing, GitHub ownership/access, and who handles application deployments, updates, access, and troubleshooting.
 - Approved mission/history/service text; resource organizations and contacts; event details, logos and photos; clean brand assets; public contact information; donation URL; organization social links; domain and crisis-notice wording.
 - Organization email recipient and confirmed provider and sending method; costs, hosting/storage limits, existing backup coverage/retention, and administrator invitation/recovery procedures.
